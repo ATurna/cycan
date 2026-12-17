@@ -1,0 +1,7 @@
+# Allow only what the API image needs, so secrets and data never reach the build.
+*
+!pyproject.toml
+!uv.lock
+!README.md
+!src
+**/__pycache__

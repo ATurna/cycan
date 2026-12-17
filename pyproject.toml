@@ -1,0 +1,67 @@
+[project]
+name = "cycan"
+version = "0.1.0"
+description = "Canadian and cyber news event detection"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi==0.168.1",
+    "uvicorn==0.58.0",
+]
+
+[build-system]
+requires = ["uv_build==0.13.13"]
+build-backend = "uv_build"
+
+[tool.uv]
+add-bounds = "exact"
+# Semgrep pins versions with known vulnerabilities; drop these once it moves on.
+override-dependencies = ["mcp==1.30.0", "wcmatch==11.2"]
+
+[dependency-groups]
+dev = [
+    "bandit==1.9.4",
+    "httpx2==2.18.1",
+    "hypothesis==6.177.0",
+    "mypy==2.5.0",
+    "pip-audit==2.10.1",
+    "pip-licenses==6.0.2",
+    "pre-commit==4.7.0",
+    "pytest==9.2.0",
+    "ruff==0.17.7",
+    "semgrep==1.189.0",
+]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "BLE", "S", "C4", "SIM", "RET", "PTH", "RUF", "ANN"]
+
+[tool.ruff.lint.per-file-ignores]
+# pytest tests are made of asserts.
+"tests/**" = ["S101"]
+
+[tool.mypy]
+strict = true
+files = ["src", "tests"]
+plugins = ["pydantic.mypy"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["--strict-markers", "--strict-config"]
+xfail_strict = true
+filterwarnings = ["error"]
+
+# Permissive licences plus MPL and PSF. A licence that is not listed fails `make licences`.
+[tool.pip-licenses]
+from = "mixed"
+allow-only = "MIT;MIT License;MIT-0;Apache-2.0;Apache 2.0;Apache Software License;BSD;BSD License;BSD-2-Clause;BSD-3-Clause;MPL-2.0;Mozilla Public License 2.0 (MPL 2.0);PSF-2.0;PSFL;Python-2.0.1;Python Software Foundation License;Apache-2.0 OR BSD-2-Clause;Apache-2.0 OR BSD-3-Clause;MIT OR Apache-2.0"
+# Reviewed by hand; the version is pinned so an upgrade needs a new look.
+ignore-packages = [
+    "cycan",
+    "semgrep:1.189.0", # LGPL-2.1-or-later; development tool, never shipped
+    "face:26.0.1",     # BSD-3-Clause in its LICENSE file, no metadata
+    "peewee:3.19.0",   # MIT in its LICENSE file, no metadata
+    "pip_api:0.0.35",  # Apache-2.0; metadata holds the full licence text
+]
