@@ -6,7 +6,9 @@
 # wire_dependence: null means not checked yet.
 # poll_minutes: 15 when left out (FR-1)
 # CSE and its Canadian Centre for Cyber Security share one owner_group.
+# domain: every feed host must be this domain or a subdomain of it (docs/plans/m1-collector.md)
 # response: unchecked | ok | failed  (does the feed answer; never implies approval)
+# response_checked: YYYY-MM-DD of the last manual check; left out until the first one
 # approval: pending | approved | rejected  (set by the maintainer; only approved feeds are collected)
 # language: en | fr  (a bilingual outlet gets one row per language, same owner_group)
 # type: wire | national | local | trade | vendor | aggregator | government
