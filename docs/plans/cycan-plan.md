@@ -97,7 +97,7 @@ Every requirement has an ID so tests, commits and decision records can point at 
 | FR-10 | Dashboard: event list, event detail with source timeline, map, entity view, summary | all |
 | FR-11 | Extract cyber entities: threat actors, malware, CVE identifiers and AI tools | 4, 6 |
 | FR-12 | Detect the language of each article and route it to the matching models | 1, 2 |
-| FR-13 | Save a SHA-256 of the normalised text and the extractor version at ingest; a day later, for event articles only, find or request a Wayback copy, look up an archive.today backup link for free sources, and show a mismatch as "differs" (ADR-0014) | 2 |
+| FR-13 | Save a SHA-256 of the normalised text and the extractor version at ingest; a day later, for event articles only, find a Wayback copy (requesting a save is off by default, ADR-0015), look up an archive.today backup link for free sources, and show a mismatch as "differs" (ADR-0014) | 2 |
 | FR-14 | Keep paywalled articles as headline, summary, link and Wayback link, without bypassing the paywall; count them toward the alert; label "Paywalled, only source"; make a government or free source primary when one joins (ADR-0014) | 1, 2 |
 | FR-15 | Keep CVEs, malware, threat-actor groups, categories and dates on events permanently; show no person's name there (ADR-0014) | 4, 6 |
 | FR-16 | Build a private local table that links people to the organizations, threat actors and groups they are mentioned with: person, event ID, group, source article link; filled by entity extraction from ingested articles only (ADR-0014) | 4 |
@@ -128,10 +128,10 @@ RSS feeds and GDELT carry version 1 for free; keyed APIs fill gaps, but their fr
 | [The Guardian Open Platform](https://docs.airbyte.com/integrations/sources/the-guardian-api.md) | Guardian articles with tags and full body | 1 call per second, 500 per day | Developer key terms; non-commercial | Labelled training text (Guardian tags map to top-level categories). English only, so French relies on multilingual embeddings |
 | [GNews](https://gnews.io) | Search across many outlets | 100 requests per day, 10 articles each | Non-commercial on free plan | Optional extra coverage |
 | [NewsAPI.org](https://newsapi.org/pricing) | Search across many outlets | 100 requests per day, 24-hour delay | Developer plan is for development only, not staging or production "including internally" | Not recommended: the delay defeats early detection |
-| Wayback Machine | Archived copies of event articles; saves one on request | Check in M2 | Terms, robots.txt and rate limits, checked in M2 | Backup link and text comparison (ADR-0014) |
+| Wayback Machine | Archived copies of event articles; saves one on request, off by default (ADR-0015) | Check in M2 | Terms, robots.txt and rate limits, checked in M2 | Backup link and text comparison (ADR-0014) |
 | archive.today | Existing copies only | No official API found | Terms and robots.txt, checked in M2; skipped if they forbid lookups | Unverified backup link for free sources (ADR-0014) |
 
-**Source registry.** Every source gets a row in a hand-kept registry: outlet name, domain, owner group, country, language, type (wire, national, local, trade, vendor, aggregator, government), and how much it republishes wire copy. The corroboration detector depends on this registry, so it is versioned in git and reviewed like code. **Default:** start with about 60 sources in the mix below, then grow it.
+**Source registry.** Every source gets a row in a hand-kept registry: outlet name, domain, owner group, country, language, type (wire, national, local, trade, vendor, aggregator, government), and how much it republishes wire copy. The corroboration detector depends on this registry, so it is versioned in git and reviewed like code. M1 starts with the agreed 29 feeds from 18 owners. CSE and its Canadian Centre for Cyber Security share one owner ID, so they never count as two independent sources. Whether a feed responds is recorded separately from whether it is approved for collection, and only approved feeds are collected. **Default:** grow later toward about 60 sources in the mix below.
 
 | Group | Share | Candidates to check in M1 (none confirmed yet) |
 | --- | --- | --- |
@@ -263,7 +263,7 @@ Seventeen tables in PostgreSQL carry version 1. Raw rows are never edited, only 
 | `event` | id, state, first\_seen\_at, last\_seen\_at, centroid (vector), main\_place\_id, score, model\_version | One row per cluster; kept permanently |
 | `event_article` | event\_id, article\_id, origin\_id, counted (bool), reason\_code, reviewed\_at, joined\_at | Why each article did or did not count toward independence; kept permanently |
 | `event_fact` | event\_id, kind (cve, malware, threat\_actor, category, date), value | Kept permanently; never holds a person's name |
-| `person_link` | person\_name, event\_id, group\_name, article\_url | Private: closed to the API role, outside the 90-day cleanup. Exactly these four fields (PV-2) |
+| `person_link` | person\_name, event\_id, group\_name, article\_url | Private: closed to the API role, outside the 90-day cleanup, with its own expiry (ADR-0015, proposed). Exactly these four fields (PV-2) |
 | `archive_copy` | article\_id, service (wayback, archive\_today), url, captured\_at, status (pending, found, requested, unavailable), comparison (same, differs, not\_compared), checked\_at | Links kept permanently; text of the copy is never stored |
 | `alert` | id, event\_id, raised\_at, from\_state, to\_state, acknowledged\_at | Raised on state change to Corroborated |
 | `daily_summary` | date, body\_md, event\_ids, model\_version, generated\_at | Stored output; links back to events. `body_md` quotes articles, so it is deleted after 90 days |
@@ -400,8 +400,8 @@ Ten milestones, each on its own branch, with a written plan file first and a def
 | # | Milestone | Definition of done | SDL phase |
 | --- | --- | --- | --- |
 | M0 | Repo, standards and baseline | Python package named `cycan`; repo with coding standard, security baseline, threat model v0, PR template, CI running lint, types, tests, Semgrep, Bandit, gitleaks, pip-audit; `docker compose up` starts an empty stack | Plan |
-| M1 | Source registry and RSS collector | 20 sources in the registry YAML: 7 Canadian English, 6 Canadian French, 3 cyber trade press, 2 government advisory feeds, 2 wires or international, each with language, owner and terms checked; French text (accents, character sets) round-trips correctly; collector polls with conditional GET and rate limits; SR-1 to SR-3 tested; feed parser fuzzed | Develop |
-| M2 | Article store and dedup | Articles normalised; language detected per article; 30-day and 90-day deletion tested, including the evaluation hold and the permanent event records; exact and near copies grouped; 48 hours of live collection with zero crashes; replay harness works; text hash and extractor version saved; archive lookups, paywall handling, permanent event facts and the private link table built (FR-13 to FR-16, ADR-0014) and tested with made-up events until M5 to M7 supply real ones; cleanup tested with lookups failing | Develop |
+| M1 | Source registry and RSS collector | 29 feeds from 18 owners in the registry YAML, each with language, owner and terms checked, and with feed response recorded separately from approval; the collector proven end to end on a small English and French subset before the full list is enabled; French text (accents, character sets) round-trips correctly; collector polls with conditional GET and rate limits; automated tests for SR-1 to SR-3 pass before the collector merges; feed parser fuzzed. No UI work ([plan](m1-collector.md)) | Develop |
+| M2 | Article store and dedup | Articles normalised; language detected per article; 30-day and 90-day deletion tested, including the evaluation hold and the permanent event records; exact and near copies grouped; 48 hours of live collection with zero crashes; replay harness works; text hash and extractor version saved; archive lookups, paywall handling, permanent event facts and the private link table built (FR-13 to FR-16, ADR-0014) and tested with made-up events until M5 to M7 supply real ones; automatic archive saves off by default pending review, and an expiry and review policy for person links (ADR-0015); cleanup tested with lookups failing | Develop |
 | M3 | GDELT and one keyed API | Both adapters with recorded-response tests; limits enforced; GDELT queries cover Canadian outlets and English and French cyber coverage; attribution shown for GDELT | Develop |
 | M4 | Labelled dataset v1 | `eval/v1` frozen with 60 events (at least 20 bilingual), category and entity labels at least a third French; agreement rate reported | Validate |
 | M5 | Entities, cyber entities, places, categories | English and French NER, CVE pattern, ATT&CK and AI tool lists, GeoNames lookup with Canadian preference, classifier with cyber subcategories and the AI-assisted flag, all with model versions stored; metrics reported per language against targets; peak memory measured (NFR-8). Split it if it grows | Develop, Validate |
@@ -457,6 +457,7 @@ Each key decision gets a short architecture decision record (ADR) in `docs/adr/`
 | [0012](../adr/0012-canada-cyber-focus.md) | Focus on Canada and cyber incidents, especially AI-assisted attacks | Accepted |
 | [0013](../adr/0013-english-and-french.md) | English and French from the start, with small multilingual models | Accepted |
 | [0014](../adr/0014-archive-links-and-names-file.md) | Text hash, archive lookups, permanent cyber facts and a private link table (amends 0005) | Accepted |
+| [0015](../adr/0015-archive-saves-and-link-expiry.md) | No automatic archive saves, and an expiry for person links (amends 0014) | Proposed |
 
 ## Open questions
 

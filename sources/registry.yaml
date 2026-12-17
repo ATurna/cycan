@@ -1,8 +1,10 @@
 # Source registry: the corroboration detector depends on this file.
 # Every row needs a note on where owner_group and wire_dependence came from.
 # Focus: Canada and cyber incidents, in English and French (ADR-0012, ADR-0013).
-# M1 target, 20 sources: 7 Canadian English, 6 Canadian French, 3 cyber trade press,
-# 2 government advisory feeds, 2 wires or international. The maintainer approves each one.
+# M1 target: the agreed 29 feeds from 18 owners (docs/plans/m1-collector.md).
+# CSE and its Canadian Centre for Cyber Security share one owner_group.
+# response: unchecked | ok | failed  (does the feed answer; never implies approval)
+# approval: pending | approved | rejected  (set by the maintainer; only approved feeds are collected)
 # language: en | fr  (a bilingual outlet gets one row per language, same owner_group)
 # type: wire | national | local | trade | vendor | aggregator | government
 # wire_dependence: low | medium | high  (how much of its output is republished wire copy)
@@ -19,5 +21,7 @@
 #   feeds:
 #     - url: https://example.com/rss
 #       poll_minutes: 15
+#       response: unchecked
+#       approval: pending
 #   notes: "owner_group from the outlet's About page, checked YYYY-MM-DD"
 sources: []

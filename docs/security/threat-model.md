@@ -50,8 +50,8 @@ machine. They are judgements, not measurements, and are reviewed with this file.
 | **Medium likelihood** | Low | Medium | High |
 | **Low likelihood** | Low | Low | Medium |
 
-"After controls" is the risk expected once every listed control is built. Until then, the Risk
-column applies. A Medium left after controls is accepted and watched; a High needs a decision record.
+"After controls" is the risk expected once every listed control is built and its tests pass. Until
+then, the Risk column is the current rating; writing a control down does not lower it. A Medium left after controls is accepted and watched; a High needs a decision record.
 
 ## STRIDE
 | Category | Threat | Likelihood | Impact | Risk | Control | Requirement | After controls |
@@ -70,12 +70,25 @@ column applies. A Medium left after controls is accepted and watched; a High nee
 | Tampering | A co-mention or an extraction mistake wrongly suggests a person is involved with a threat actor | High | High | High | Source article link kept on every entry for checking; worded as "mentioned together"; wrong entries deleted by hand | FR-16, PV-5 | Medium |
 | Tampering | A compromised package, CI action or base image runs in the build or on this machine | Low | High | Medium | Versions pinned by hash; pip-audit, image scan and Dependabot; unprivileged containers | SR-9 | Low |
 | Information disclosure | Lookups show the archives which articles this machine follows | High | Low | Medium | Event articles only; generic user agent; nothing sent but the article URL, which can contain a name; residual risk accepted (ADR-0014) | FR-13 | Medium |
-| Denial of service | Huge, slow or endless feeds stall workers | High | Medium | High | Size, redirect and time caps; per-host rate limits; job time-outs | SR-3 | Low |
+| Denial of service | Collector (M1): huge, slow or endless feeds stall workers | High | Medium | High | Size, redirect and time caps; per-host rate limits; job time-outs | SR-3 | Low |
 | Denial of service | Slow, blocked or rate-limited archives hold up the pipeline | High | Low | Medium | Lookups are optional jobs with back-off; they never block ingest or the 90-day cleanup | FR-13, SR-3 | Low |
 | Elevation of privilege | A link to archive.today runs hostile script in the analyst's browser (reported in 2026) | Medium | Medium | Medium | Never opened or embedded by the dashboard; listed last, marked unverified, opened only by a click with no referrer | FR-13, SR-4 | Low |
-| Elevation of privilege | XML entity attacks, SSRF to local services, script in titles | Medium | High | High | defusedxml, address blocking, escaping and CSP | SR-1, SR-2, SR-4 | Low |
+| Elevation of privilege | Collector (M1): XML entity attacks read files or exhaust memory while a feed is parsed | Medium | High | High | defusedxml | SR-1 | Low |
+| Elevation of privilege | Collector (M1): a feed or redirect makes the fetcher reach local services (SSRF) | Medium | High | High | Address blocking before connecting, after DNS and after every redirect | SR-2 | Low |
+| Elevation of privilege | Browser (M8): script in a title or extract runs in the dashboard | Medium | High | High | Escaping and a strict CSP; feed HTML never rendered | SR-4 | Low |
+
+## Which controls are proven
+| Where | Controls | Built in | Current rating changes when |
+| --- | --- | --- | --- |
+| Collector | SR-1, SR-2, SR-3 | M1 | The [M1 merge criteria](../plans/m1-collector.md#merge-criteria-collector-safeguards) pass in CI |
+| Browser | SR-4 | M8 | The Playwright script-injection test and the ZAP baseline scan pass |
+
+Neither set is built yet, so every rating in the Risk column stands. Passing the collector tests does
+not lower a browser risk: stored text stays untrusted until the dashboard escapes it.
 
 ## Open items
+- M2: test that no archive save is requested with the default settings (ADR-0015, proposed).
+- M2: test that person links expire, once ADR-0015 sets the period.
 - M2: test that the API role cannot read `raw_item`, and that the 30-day and 90-day deletions work.
 - M2: test that the 90-day cleanup runs while archive lookups are pending or failing.
 - M2: test that the API role cannot read `person_link`, and that it has only the four fields.

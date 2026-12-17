@@ -6,6 +6,11 @@ format. Versions follow [Semantic Versioning](https://semver.org/) and the miles
 
 ## [Unreleased]
 
+### Changed
+- M1 plan: 29 feeds from 18 owners, feed response tracked apart from approval, and a subset run first.
+- Threat model: collector and browser controls rated separately; ratings stay until their tests pass.
+- Proposed: archive saves off by default, and an expiry for person links (ADR-0015).
+
 ## 0.1.0: M0, foundation
 
 ### Added
