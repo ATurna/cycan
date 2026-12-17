@@ -19,3 +19,4 @@ Copy `0000-template.md` to start a new one.
 | [0012](0012-canada-cyber-focus.md) | Focus on Canada and cyber incidents, especially AI-assisted attacks | Accepted |
 | [0013](0013-english-and-french.md) | English and French from the start, with small multilingual models | Accepted |
 | [0014](0014-archive-links-and-names-file.md) | Text hash, Wayback and archive.today lookups, permanent cyber facts and a private link table (amends 0005) | Accepted |
+| [0015](0015-archive-saves-and-link-review.md) | No automatic archive saves, and a quarterly review of person links (amends 0014) | Proposed |
