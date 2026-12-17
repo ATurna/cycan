@@ -28,7 +28,7 @@ proven end to end on a small subset before the full list is switched on.
   responds but is `pending` is never collected. A failed response never changes the approval.
 
 ## Tasks
-- [ ] 1. Add the agreed 29 feeds and 18 owners to `sources/registry.yaml`, all `pending` at first.
+- [x] 1. Add the agreed 29 feeds and 18 owners to `sources/registry.yaml`, all `pending` and off.
 - [ ] 2. Registry loader with strict validation: unique IDs, known owner, language and type, feed
   domain matches its source, counts of feeds and owners.
 - [ ] 3. Shared fetcher with the SR-1 to SR-3 safeguards below. New dependencies are proposed first.
@@ -37,7 +37,8 @@ proven end to end on a small subset before the full list is switched on.
   collector is not a superuser (SR-8).
 - [ ] 6. Poller: per-feed schedule, ETag and Last-Modified, per-host rate limit, back-off (FR-1, NFR-6).
 - [ ] 7. Response check for every feed, recorded apart from approval.
-- [ ] 8. Maintainer reviews terms, robots.txt and owner, and approves or rejects each feed.
+- [ ] 8. Maintainer reviews terms, robots.txt, owner and `wire_dependence`, and approves or rejects
+  each feed.
 - [ ] 9. Subset run (below), then enable the rest of the approved feeds.
 - [ ] 10. Write ADR-0004 (core sources); update the threat model with the test evidence.
 
@@ -69,6 +70,13 @@ The 30-day deletion arrives in M2. Until it works, delete the data collected in 
 - `make check` passes; threat model updated with the tests as evidence.
 
 ## Where things stand
-Updated 2026-12-16. Plan written, waiting for the maintainer's OK. No M1 code exists.
+Updated 2026-12-16. Plan written and the feed list added as configuration only: no feed has been
+checked from this system, approved or enabled. No M1 code exists.
 
-Next step: add the agreed feed list to the registry (task 1). The list is not in the repo yet.
+Open points:
+- Six of the 29 feeds were seen only through a feed directory, because a direct fetch was refused.
+  If a site refuses the collector too, the feed is rejected, not worked around.
+- CBC/Radio-Canada is the only Canadian news owner. A story that only Canadian news outlets cover
+  therefore cannot reach two owner groups, which the Corroborated state needs, until M3 adds sources.
+
+Next step: review of this plan. Code starts after the maintainer's OK.

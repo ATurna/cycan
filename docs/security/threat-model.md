@@ -88,7 +88,8 @@ not lower a browser risk: stored text stays untrusted until the dashboard escape
 
 ## Open items
 - M2: test that no archive save is requested with the default settings (ADR-0015, proposed).
-- M2: test that person links expire, once ADR-0015 sets the period.
+- From M5, when the link table starts to fill: the maintainer reviews it every quarter (ADR-0015,
+  proposed). It has no expiry, so this review is the only routine check on old or wrong entries.
 - M2: test that the API role cannot read `raw_item`, and that the 30-day and 90-day deletions work.
 - M2: test that the 90-day cleanup runs while archive lookups are pending or failing.
 - M2: test that the API role cannot read `person_link`, and that it has only the four fields.

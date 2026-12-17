@@ -1,7 +1,10 @@
 # Source registry: the corroboration detector depends on this file.
 # Every row needs a note on where owner_group and wire_dependence came from.
 # Focus: Canada and cyber incidents, in English and French (ADR-0012, ADR-0013).
-# M1 target: the agreed 29 feeds from 18 owners (docs/plans/m1-collector.md).
+# The agreed 29 feeds from 18 owners (docs/plans/m1-collector.md). Nothing here is collected yet.
+# owner_group and country come from the agreed list of 2026-12-16 and still need a check at the source.
+# wire_dependence: null means not checked yet.
+# poll_minutes: 15 when left out (FR-1)
 # CSE and its Canadian Centre for Cyber Security share one owner_group.
 # response: unchecked | ok | failed  (does the feed answer; never implies approval)
 # approval: pending | approved | rejected  (set by the maintainer; only approved feeds are collected)
@@ -23,5 +26,398 @@
 #       poll_minutes: 15
 #       response: unchecked
 #       approval: pending
+#       enabled: false
 #   notes: "owner_group from the outlet's About page, checked YYYY-MM-DD"
-sources: []
+sources:
+  - id: cccs-en
+    name: "Canadian Centre for Cyber Security"
+    domain: cyber.gc.ca
+    owner_group: ca-cse
+    country: CA
+    language: en
+    type: government
+    wire_dependence: null
+    feeds:
+      - name: "Alerts and advisories"
+        url: "https://www.cyber.gc.ca/api/cccs/rss/v1/get?feed=alerts_advisories&lang=en"
+        response: unchecked
+        approval: pending
+        enabled: false
+        notes: "Atom, full text. Very active."
+      - name: "Guidance, news and events"
+        url: "https://www.cyber.gc.ca/api/cccs/rss/v1/get?feed=news_events_guidance&lang=en"
+        response: unchecked
+        approval: pending
+        enabled: false
+        notes: "Atom, full text. Low volume; includes threat assessments."
+  - id: cccs-fr
+    name: "Centre canadien pour la cybersécurité"
+    domain: cyber.gc.ca
+    owner_group: ca-cse
+    country: CA
+    language: fr
+    type: government
+    wire_dependence: null
+    feeds:
+      - name: "Alertes et avis"
+        url: "https://www.cyber.gc.ca/api/cccs/rss/v1/get?feed=alerts_advisories&lang=fr"
+        response: unchecked
+        approval: pending
+        enabled: false
+        notes: "French version of the English alerts feed."
+      - name: "Conseils, nouvelles et événements"
+        url: "https://www.cyber.gc.ca/api/cccs/rss/v1/get?feed=news_events_guidance&lang=fr"
+        response: unchecked
+        approval: pending
+        enabled: false
+        notes: "French version of the English guidance feed."
+  - id: cse-en
+    name: "Communications Security Establishment"
+    domain: canada.ca
+    owner_group: ca-cse
+    country: CA
+    language: en
+    type: government
+    wire_dependence: null
+    feeds:
+      - name: "News"
+        url: "https://api.io.canada.ca/io-server/gc/news/en/v2?dept=communicationssecurity&sort=publishedDate&orderBy=desc&publishedDate%3E=2021-07-23&pick=50&format=atom&atomtitle=Communications%20Security%20Establishment"
+        response: unchecked
+        approval: pending
+        enabled: false
+        notes: "Atom, summary. Low volume."
+  - id: cse-fr
+    name: "Centre de la sécurité des télécommunications"
+    domain: canada.ca
+    owner_group: ca-cse
+    country: CA
+    language: fr
+    type: government
+    wire_dependence: null
+    feeds:
+      - name: "Nouvelles"
+        url: "https://api.io.canada.ca/io-server/gc/news/fr/v2?dept=communicationssecurity&sort=publishedDate&orderBy=desc&publishedDate%3E=2021-07-23&pick=50&format=atom&atomtitle=Centre%20de%20la%20s%C3%A9curit%C3%A9%20de%20t%C3%A9l%C3%A9communications%20Canada"
+        response: unchecked
+        approval: pending
+        enabled: false
+        notes: "French version of the English feed."
+  - id: csis-en
+    name: "Canadian Security Intelligence Service"
+    domain: canada.ca
+    owner_group: ca-csis
+    country: CA
+    language: en
+    type: government
+    wire_dependence: null
+    feeds:
+      - name: "News"
+        url: "https://api.io.canada.ca/io-server/gc/news/en/v2?dept=canadiansecurityintelligenceservice&sort=publishedDate&orderBy=desc&publishedDate%3E=2021-07-23&pick=50&format=atom&atomtitle=Canadian%20Security%20Intelligence%20Service"
+        response: unchecked
+        approval: pending
+        enabled: false
+        notes: "Atom, summary. Few items."
+  - id: csis-fr
+    name: "Service canadien du renseignement de sécurité"
+    domain: canada.ca
+    owner_group: ca-csis
+    country: CA
+    language: fr
+    type: government
+    wire_dependence: null
+    feeds:
+      - name: "Nouvelles"
+        url: "https://api.io.canada.ca/io-server/gc/news/fr/v2?dept=canadiansecurityintelligenceservice&sort=publishedDate&orderBy=desc&publishedDate%3E=2021-07-23&pick=50&format=atom&atomtitle=Service%20canadien%20du%20renseignement%20de%20s%C3%A9curit%C3%A9"
+        response: unchecked
+        approval: pending
+        enabled: false
+        notes: "French version of the English feed. Newest item seen was 2026-06; check that it is current."
+  - id: public-safety-en
+    name: "Public Safety Canada"
+    domain: canada.ca
+    owner_group: ca-public-safety
+    country: CA
+    language: en
+    type: government
+    wire_dependence: null
+    feeds:
+      - name: "News"
+        url: "https://api.io.canada.ca/io-server/gc/news/en/v2?dept=publicsafetycanada&sort=publishedDate&orderBy=desc&publishedDate%3E=2021-07-23&pick=50&format=atom&atomtitle=Public%20Safety%20Canada"
+        response: unchecked
+        approval: pending
+        enabled: false
+        notes: "Busy and mostly not cyber: keep only items that match cyber keywords."
+  - id: public-safety-fr
+    name: "Sécurité publique Canada"
+    domain: canada.ca
+    owner_group: ca-public-safety
+    country: CA
+    language: fr
+    type: government
+    wire_dependence: null
+    feeds:
+      - name: "Nouvelles"
+        url: "https://api.io.canada.ca/io-server/gc/news/fr/v2?dept=publicsafetycanada&sort=publishedDate&orderBy=desc&publishedDate%3E=2021-07-23&pick=50&format=atom&atomtitle=Public%20Safety%20Canada"
+        response: unchecked
+        approval: pending
+        enabled: false
+        notes: "French version of the English feed. Same keyword rule."
+  - id: cisa
+    name: "CISA"
+    domain: cisa.gov
+    owner_group: us-cisa
+    country: US
+    language: en
+    type: government
+    wire_dependence: null
+    feeds:
+      - name: "All advisories"
+        url: "https://www.cisa.gov/cybersecurity-advisories/all.xml"
+        response: unchecked
+        approval: pending
+        enabled: false
+        notes: "Direct fetch was refused on 2026-12-16; seen live through a feed directory only. Includes many industrial control system advisories: filter."
+  - id: ncsc-uk
+    name: "UK National Cyber Security Centre"
+    domain: ncsc.gov.uk
+    owner_group: uk-ncsc
+    country: GB
+    language: en
+    type: government
+    wire_dependence: null
+    feeds:
+      - name: "All news"
+        url: "https://www.ncsc.gov.uk/api/1/services/v1/all-rss-feed.xml"
+        response: unchecked
+        approval: pending
+        enabled: false
+        notes: "RSS, summary."
+  - id: acsc
+    name: "Australian Cyber Security Centre"
+    domain: cyber.gov.au
+    owner_group: au-asd
+    country: AU
+    language: en
+    type: government
+    wire_dependence: null
+    feeds:
+      - name: "Alerts"
+        url: "https://www.cyber.gov.au/rss/alerts"
+        response: unchecked
+        approval: pending
+        enabled: false
+        notes: "Direct fetch was refused on 2026-12-16; seen live through a feed directory only."
+  - id: anssi
+    name: "ANSSI"
+    domain: cyber.gouv.fr
+    owner_group: fr-anssi
+    country: FR
+    language: fr
+    type: government
+    wire_dependence: null
+    feeds:
+      - name: "Les actualités"
+        url: "https://cyber.gouv.fr/actualites/rss/"
+        response: unchecked
+        approval: pending
+        enabled: false
+        notes: "Policy news, not alerts."
+  - id: cert-eu
+    name: "CERT-EU"
+    domain: cert.europa.eu
+    owner_group: eu-cert-eu
+    country: EU
+    language: en
+    type: government
+    wire_dependence: null
+    feeds:
+      - name: "Security advisories"
+        url: "https://cert.europa.eu/publications/security-advisories-rss"
+        response: unchecked
+        approval: pending
+        enabled: false
+        notes: "Critical vulnerabilities only."
+      - name: "Threat intelligence"
+        url: "https://cert.europa.eu/publications/threat-intelligence-rss"
+        response: unchecked
+        approval: pending
+        enabled: false
+        notes: "Monthly brief only."
+  - id: ccb-belgium
+    name: "Centre for Cybersecurity Belgium"
+    domain: ccb.belgium.be
+    owner_group: be-ccb
+    country: BE
+    language: en
+    type: government
+    wire_dependence: null
+    feeds:
+      - name: "Advisories"
+        url: "https://ccb.belgium.be/advisories.xml"
+        response: unchecked
+        approval: pending
+        enabled: false
+        notes: "Title only; the description is boilerplate."
+  - id: cbc
+    name: "CBC News"
+    domain: cbc.ca
+    owner_group: cbc-radio-canada
+    country: CA
+    language: en
+    type: national
+    wire_dependence: null
+    feeds:
+      - name: "Technology & Science"
+        url: "https://www.cbc.ca/webfeed/rss/rss-technology"
+        response: unchecked
+        approval: pending
+        enabled: false
+        notes: "Direct fetch was refused on 2026-12-16; seen live through a feed directory only."
+      - name: "Canada"
+        url: "https://www.cbc.ca/webfeed/rss/rss-canada"
+        response: unchecked
+        approval: pending
+        enabled: false
+        notes: "Direct fetch was refused on 2026-12-16; seen live through a feed directory only. General news: keep only items that match cyber keywords."
+  - id: radio-canada
+    name: "Radio-Canada"
+    domain: radio-canada.ca
+    owner_group: cbc-radio-canada
+    country: CA
+    language: fr
+    type: national
+    wire_dependence: null
+    feeds:
+      - name: "Techno"
+        url: "https://ici.radio-canada.ca/info/rss/info/techno/en-continu"
+        response: unchecked
+        approval: pending
+        enabled: false
+        notes: "Direct fetch was refused on 2026-12-16; seen live through a feed directory only."
+      - name: "Nouvelles"
+        url: "https://ici.radio-canada.ca/rss/4159"
+        response: unchecked
+        approval: pending
+        enabled: false
+        notes: "Direct fetch was refused on 2026-12-16; seen live through a feed directory only. General news: keep only items that match cyber keywords."
+  - id: microsoft-security
+    name: "Microsoft Security Blog"
+    domain: microsoft.com
+    owner_group: microsoft
+    country: US
+    language: en
+    type: vendor
+    wire_dependence: null
+    feeds:
+      - name: "Blog"
+        url: "https://www.microsoft.com/en-us/security/blog/feed/"
+        response: unchecked
+        approval: pending
+        enabled: false
+        notes: "Full text. Threat intelligence mixed with marketing: filter."
+  - id: google-threat-intel
+    name: "Google Threat Intelligence"
+    domain: withgoogle.com
+    owner_group: google
+    country: US
+    language: en
+    type: vendor
+    wire_dependence: null
+    feeds:
+      - name: "Threat Intelligence"
+        url: "https://cloudblog.withgoogle.com/topics/threat-intelligence/rss/"
+        response: unchecked
+        approval: pending
+        enabled: false
+        notes: "Full text."
+  - id: cisco-talos
+    name: "Cisco Talos"
+    domain: talosintelligence.com
+    owner_group: cisco
+    country: US
+    language: en
+    type: vendor
+    wire_dependence: null
+    feeds:
+      - name: "Blog"
+        url: "https://blog.talosintelligence.com/rss/"
+        response: unchecked
+        approval: pending
+        enabled: false
+        notes: "Full text."
+  - id: unit42
+    name: "Unit 42"
+    domain: paloaltonetworks.com
+    owner_group: palo-alto-networks
+    country: US
+    language: en
+    type: vendor
+    wire_dependence: null
+    feeds:
+      - name: "Blog"
+        url: "https://unit42.paloaltonetworks.com/feed/"
+        response: unchecked
+        approval: pending
+        enabled: false
+        notes: "Summary."
+  - id: the-record
+    name: "The Record"
+    domain: therecord.media
+    owner_group: recorded-future
+    country: US
+    language: en
+    type: trade
+    wire_dependence: null
+    feeds:
+      - name: "News"
+        url: "https://therecord.media/feed"
+        poll_minutes: 60
+        response: unchecked
+        approval: pending
+        enabled: false
+        notes: "Summary."
+  - id: bleepingcomputer
+    name: "BleepingComputer"
+    domain: bleepingcomputer.com
+    owner_group: bleepingcomputer
+    country: US
+    language: en
+    type: trade
+    wire_dependence: null
+    feeds:
+      - name: "News"
+        url: "https://www.bleepingcomputer.com/feed/"
+        poll_minutes: 60
+        response: unchecked
+        approval: pending
+        enabled: false
+        notes: "Summary."
+  - id: securityweek
+    name: "SecurityWeek"
+    domain: securityweek.com
+    owner_group: wired-business-media
+    country: US
+    language: en
+    type: trade
+    wire_dependence: null
+    feeds:
+      - name: "News"
+        url: "https://www.securityweek.com/feed/"
+        response: unchecked
+        approval: pending
+        enabled: false
+        notes: "Summary. Drop funding and acquisition items."
+  - id: lemondeinformatique
+    name: "Le Monde Informatique"
+    domain: lemondeinformatique.fr
+    owner_group: le-monde-informatique
+    country: FR
+    language: fr
+    type: trade
+    wire_dependence: null
+    feeds:
+      - name: "Cybersécurité"
+        url: "https://www.lemondeinformatique.fr/flux-rss/thematique/securite/rss.xml"
+        response: unchecked
+        approval: pending
+        enabled: false
+        notes: "Security topic only."
