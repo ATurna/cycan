@@ -5,7 +5,7 @@ description = "Canadian and cyber news event detection"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
-    "fastapi==0.168.1",
+    "fastapi==0.170.3",
     "uvicorn==0.58.0",
 ]
 
