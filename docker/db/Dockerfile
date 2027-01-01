@@ -1,4 +1,4 @@
-FROM postgres:16-bookworm@sha256:8689d381567b857f523c0ec651a5b9143b352dc8b6c96c6823c566ba54a7458a
+FROM postgres:16-bookworm@sha256:13549a9e842d6c688c77087e518976f54fa998fb961eeb642e9f86ff0af27caa
 
 # The upgrade adds Debian security fixes that the pinned base image does not have yet.
 # Both packages come from the PostgreSQL project's signed repository, already set up in the image.
