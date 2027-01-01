@@ -21,7 +21,7 @@ override-dependencies = ["mcp==1.30.0", "wcmatch==11.2"]
 [dependency-groups]
 dev = [
     "bandit==1.9.4",
-    "httpx2==2.18.1",
+    "httpx2==2.18.4",
     "hypothesis==6.177.0",
     "mypy==2.5.0",
     "pip-audit==2.10.1",
